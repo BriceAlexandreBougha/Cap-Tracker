@@ -1,0 +1,38 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:15
+    container_name: captracker_db
+    restart: always
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: cap_tracker
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./docker/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  backend:
+    env_file:
+      - .env
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    container_name: captracker_backend
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: captracker_db
+      DB_USER: user
+      DB_PASSWORD: password
+      DB_NAME: cap_tracker
+      DB_PORT: 5432
+    depends_on:
+      - db
+
+volumes:
+  db_data:
